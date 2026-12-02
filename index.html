@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+  />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>NEXUS: BEYOND REALITY</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Main 3D WebGL Canvas -->
+  <canvas id="game-canvas"></canvas>
+
+  <!-- CINEMATIC LOADING SCREEN -->
+  <div id="loading-screen" class="overlay-screen active">
+    <div class="cyber-grid-bg"></div>
+    <div class="loading-card">
+      <div class="badge-tag">SYSTEM INITIALIZATION // v1.0</div>
+      <h1 class="game-title">NEXUS<span>BEYOND REALITY</span></h1>
+      <p class="loading-subtitle">Procedural 3D Open-World Engine</p>
+      <div class="progress-track">
+        <div id="loading-bar" class="progress-fill"></div>
+      </div>
+      <div id="loading-status" class="loading-status">Initializing Neural Shaders...</div>
+      <button id="btn-enter-nexus" class="cyber-btn primary hidden">ENTER NEXUS</button>
+    </div>
+  </div>
+
+  <!-- MAIN MENU -->
+  <div id="main-menu" class="overlay-screen">
+    <div class="cyber-grid-bg"></div>
+    <div class="menu-container">
+      <div class="badge-tag">MOBILE 3D EXPLORATION</div>
+      <h1 class="game-title">NEXUS<span>BEYOND REALITY</span></h1>
+      <div class="menu-buttons">
+        <button id="btn-new-game" class="cyber-btn primary">NEW EXPLORATION</button>
+        <button id="btn-continue-game" class="cyber-btn secondary hidden">CONTINUE SAVED DATA</button>
+        <button id="btn-menu-settings" class="cyber-btn">SYSTEM SETTINGS</button>
+        <button id="btn-menu-controls" class="cyber-btn">CONTROLS &amp; GUIDE</button>
+      </div>
+      <p class="footer-note">Optimized for iPhone Safari &bull; Touch &amp; Keyboard Ready</p>
+    </div>
+  </div>
+
+  <!-- IN-GAME HUD -->
+  <div id="hud" class="hidden">
+    <!-- Top Bar -->
+    <div class="hud-top">
+      <div class="hud-left-stack">
+        <div class="status-pills">
+          <span id="zone-badge" class="pill zone-pill">APARTMENT 4B</span>
+          <span id="time-badge" class="pill time-pill">21:00 &bull; CLEAR</span>
+        </div>
+        <div class="mission-box">
+          <div class="mission-header">
+            <span class="mission-tag">ACTIVE OBJECTIVE</span>
+            <span id="mission-progress" class="mission-count">0/1</span>
+          </div>
+          <div id="mission-title" class="mission-title">Awakening</div>
+          <div id="mission-desc" class="mission-desc">Inspect your Apartment Terminal, then step outside into Nexus City.</div>
+        </div>
+      </div>
+
+      <div class="hud-right-stack">
+        <div class="minimap-wrapper" id="btn-hud-map" title="Open Tactical Map">
+          <canvas id="minimap-canvas" width="120" height="120"></canvas>
+          <span class="minimap-label">MAP</span>
+        </div>
+        <div class="hud-quick-btns">
+          <button id="btn-hud-inv" class="icon-btn" aria-label="Inventory">BAG</button>
+          <button id="btn-hud-pause" class="icon-btn" aria-label="Pause">II</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Center Notification Toast -->
+    <div id="notification-banner" class="notification-banner hidden"></div>
+
+    <!-- Context Interaction Prompt -->
+    <div id="interact-prompt" class="interact-prompt hidden">
+      <span class="prompt-key">TAP</span>
+      <span id="interact-label">Interact</span>
+    </div>
+
+    <!-- Multi-Touch Mobile Controls -->
+    <div id="touch-controls">
+      <!-- Left Virtual Joystick Zone -->
+      <div id="joystick-zone">
+        <div id="joystick-base">
+          <div id="joystick-knob"></div>
+        </div>
+      </div>
+
+      <!-- Right Camera Drag Zone -->
+      <div id="camera-zone"></div>
+
+      <!-- Action Buttons (Bottom Right) -->
+      <div class="action-cluster">
+        <button id="btn-interact" class="action-btn interact-action" aria-label="Interact">USE</button>
+        <button id="btn-run" class="action-btn run-action" aria-label="Toggle Sprint">RUN</button>
+        <button id="btn-jump" class="action-btn jump-action" aria-label="Jump">JUMP</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PAUSE MENU -->
+  <div id="pause-menu" class="modal-overlay hidden">
+    <div class="modal-card">
+      <h2 class="modal-title">SYSTEM PAUSED</h2>
+      <div class="menu-buttons">
+        <button id="btn-resume" class="cyber-btn primary">RESUME</button>
+        <button id="btn-save-game" class="cyber-btn secondary">SAVE PROGRESS</button>
+        <button id="btn-pause-settings" class="cyber-btn">SETTINGS</button>
+        <button id="btn-quit-menu" class="cyber-btn danger">MAIN MENU</button>
+      </div>
+      <div id="save-toast" class="save-toast hidden">Progress Saved to Local Storage!</div>
+    </div>
+  </div>
+
+  <!-- SETTINGS MODAL -->
+  <div id="settings-modal" class="modal-overlay hidden">
+    <div class="modal-card">
+      <h2 class="modal-title">SYSTEM SETTINGS</h2>
+      <div class="settings-list">
+        <div class="setting-row">
+          <label for="set-quality">Graphics Quality</label>
+          <select id="set-quality" class="cyber-select">
+            <option value="low">Performance (Battery Saver)</option>
+            <option value="medium" selected>Balanced (iPhone Optimal)</option>
+            <option value="high">Ultra Neon (Shadows + High DPR)</option>
+          </select>
+        </div>
+        <div class="setting-row">
+          <label for="set-sensitivity">Camera Sensitivity: <span id="set-sensitivity-val">1.0</span></label>
+          <input id="set-sensitivity" type="range" min="0.4" max="2.2" step="0.1" value="1.0" />
+        </div>
+        <div class="setting-row">
+          <label for="set-weather">Atmosphere / Weather</label>
+          <select id="set-weather" class="cyber-select">
+            <option value="auto" selected>Dynamic Cycle</option>
+            <option value="clear">Clear Neon Sky</option>
+            <option value="rain">Cyber Rainstorm</option>
+          </select>
+        </div>
+        <div class="setting-row">
+          <label for="set-time">Time of Day</label>
+          <select id="set-time" class="cyber-select">
+            <option value="cycle" selected>Real-Time Day/Night Cycle</option>
+            <option value="night">Midnight Neon</option>
+            <option value="day">Cyber Daylight</option>
+          </select>
+        </div>
+        <div class="setting-row">
+          <label for="set-audio">Synth Audio &amp; SFX</label>
+          <select id="set-audio" class="cyber-select">
+            <option value="on" selected>Enabled</option>
+            <option value="off">Muted</option>
+          </select>
+        </div>
+      </div>
+      <button id="btn-close-settings" class="cyber-btn primary">APPLY &amp; CLOSE</button>
+    </div>
+  </div>
+
+  <!-- CONTROLS & GUIDE MODAL -->
+  <div id="controls-modal" class="modal-overlay hidden">
+    <div class="modal-card">
+      <h2 class="modal-title">CONTROLS &amp; FIELD GUIDE</h2>
+      <div class="guide-content">
+        <p><strong>Left Thumb:</strong> Drag the virtual joystick to walk and steer.</p>
+        <p><strong>Right Thumb:</strong> Drag anywhere on the right side to orbit the camera.</p>
+        <p><strong>RUN Button:</strong> Tap to toggle high-speed cyber sprint.</p>
+        <p><strong>JUMP Button:</strong> Leap over obstacles and platforms.</p>
+        <p><strong>USE Button:</strong> Open sliding doors, hack terminals, rest in your apartment, and unlock the Secret Underground Vault.</p>
+        <p><strong>Desktop Fallback:</strong> WASD to move, Shift to sprint, Space to jump, E to interact, Mouse drag to look.</p>
+      </div>
+      <button id="btn-close-controls" class="cyber-btn primary">GOT IT</button>
+    </div>
+  </div>
+
+  <!-- INVENTORY MODAL -->
+  <div id="inventory-modal" class="modal-overlay hidden">
+    <div class="modal-card wide">
+      <h2 class="modal-title">NEURAL INVENTORY</h2>
+      <div id="inventory-grid" class="inventory-grid"></div>
+      <div id="inventory-detail" class="inventory-detail">Select an item to inspect its neural signature.</div>
+      <button id="btn-close-inventory" class="cyber-btn primary">CLOSE BAG</button>
+    </div>
+  </div>
+
+  <!-- FULL TACTICAL MAP MODAL -->
+  <div id="map-modal" class="modal-overlay hidden">
+    <div class="modal-card wide">
+      <h2 class="modal-title">SECTOR RADAR MAP</h2>
+      <canvas id="full-map-canvas" width="280" height="280"></canvas>
+      <div class="map-legend">
+        <span><i class="dot player-dot"></i> You</span>
+        <span><i class="dot apt-dot"></i> Apartment</span>
+        <span><i class="dot park-dot"></i> Park</span>
+        <span><i class="dot vault-dot"></i> Secret Hatch</span>
+        <span><i class="dot shard-dot"></i> Data Shard</span>
+      </div>
+      <button id="btn-close-map" class="cyber-btn primary">CLOSE MAP</button>
+    </div>
+  </div>
+
+  <!-- INTERACTIVE COMPUTER TERMINAL MODAL -->
+  <div id="terminal-modal" class="modal-overlay hidden">
+    <div class="modal-card wide terminal-card">
+      <div class="terminal-header">
+        <span class="terminal-dot red"></span>
+        <span class="terminal-dot yellow"></span>
+        <span class="terminal-dot green"></span>
+        <span id="terminal-title" class="terminal-title-text">NEXUS_OS // TERMINAL</span>
+      </div>
+      <div id="terminal-body" class="terminal-body"></div>
+      <div id="terminal-actions" class="terminal-actions"></div>
+      <button id="btn-close-terminal" class="cyber-btn">DISCONNECT</button>
+    </div>
+  </div>
+
+  <!-- Three.js CDN (r128 - Fast, Stable, Safari WebGL Compatible) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
